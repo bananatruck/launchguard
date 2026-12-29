@@ -57,7 +57,8 @@ as a degradation; it never removes the path to a deployment.
 
 ## Phase 3: Distribution and capability discovery
 
-**Status: next.**
+**Status: implemented.** Binaries are published for all three platforms. The exit
+criteria have been checked on Linux only.
 
 - Publish checksummed prebuilt binaries and a one-line install script for
   Linux, macOS, and Windows.
