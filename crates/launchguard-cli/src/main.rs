@@ -502,15 +502,12 @@ fn capability_markdown(report: &CapabilityReport) -> String {
         writeln!(output, "- `{}` — {description}", track.as_str())
             .expect("writing to String cannot fail");
     }
-    if let Some(blocking) = report.blocking_capability {
-        writeln!(output).expect("writing to String cannot fail");
-        writeln!(
-            output,
-            "Local verification is unavailable because `{}` is missing. Deployment does not require it.",
-            blocking.as_str()
-        )
-        .expect("writing to String cannot fail");
-    }
+    writeln!(output).expect("writing to String cannot fail");
+    writeln!(
+        output,
+        "Local verification is planned. This version never runs project code."
+    )
+    .expect("writing to String cannot fail");
 
     let gaps = report.provisionable_gaps();
     if !gaps.is_empty() {
@@ -1327,6 +1324,13 @@ fn default_database_path() -> Result<PathBuf> {
 /// which is what lets a report name the scanner that produced it. An explicit
 /// flag or environment variable overrides both.
 fn resolve_scanner(kind: CapabilityKind, tool_directory: &Path) -> PathBuf {
+    let pinned = std::env::var_os(match kind {
+        CapabilityKind::Trivy => "LAUNCHGUARD_TRIVY",
+        _ => "LAUNCHGUARD_OSV_SCANNER",
+    });
+    if let Some(path) = pinned.filter(|path| !path.is_empty()) {
+        return PathBuf::from(path);
+    }
     let fallback = || {
         PathBuf::from(match kind {
             CapabilityKind::Trivy => "trivy",

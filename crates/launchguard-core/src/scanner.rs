@@ -168,6 +168,9 @@ impl ScannerRunner {
                     "--quiet",
                     "--scanners",
                     "vuln,secret,misconfig",
+                    // Trivy reports usage to its vendor unless told not to.
+                    "--disable-telemetry",
+                    "--skip-version-check",
                 ]);
             }
             ScannerKind::OsvScanner => {

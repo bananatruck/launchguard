@@ -166,18 +166,101 @@ fn doctor_reports_capability_without_blocking_or_requiring_anything() {
         .expect("available tracks");
     assert!(tracks.iter().any(|track| track == "deploy"));
 
-    // Verification is offered exactly when a container runtime was found, and
-    // the report names the blocker exactly when it was not.
-    let runtime_present = capabilities.iter().any(|capability| {
-        capability["kind"] == "container_runtime" && capability["status"] == "present"
-    });
-    let verify_offered = tracks.iter().any(|track| track == "verify");
-    assert_eq!(verify_offered, runtime_present);
-    assert_eq!(
-        report["blocking_capability"].is_null(),
-        runtime_present,
-        "a blocking capability must be named exactly when verification is unavailable"
+    // No release runs project code yet, so verification is never offered.
+    assert!(tracks.iter().all(|track| track != "verify"));
+}
+
+#[cfg(unix)]
+#[test]
+fn doctor_does_not_offer_local_verification_when_a_container_runtime_is_present() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let tools = tempfile::tempdir().expect("create tool directory");
+    let docker = tools.path().join("docker");
+    fs::write(&docker, "#!/bin/sh\necho Docker version 29.0.0\n").expect("write docker");
+    fs::set_permissions(&docker, fs::Permissions::from_mode(0o755)).expect("mark executable");
+
+    let output = Command::new(env!("CARGO_BIN_EXE_launchguard"))
+        .env("PATH", tools.path())
+        .arg("doctor")
+        .output()
+        .expect("run doctor");
+    assert!(output.status.success());
+    let report = String::from_utf8(output.stdout).expect("UTF-8 report");
+    assert!(
+        report.contains("`container_runtime` — found 29.0.0 (planned:"),
+        "{report}"
     );
+    assert!(!report.contains("- `verify`"), "{report}");
+    assert!(
+        report.contains("Local verification is planned. This version never runs project code."),
+        "{report}"
+    );
+}
+
+#[test]
+fn pr_runs_the_scanner_pinned_by_the_environment() {
+    let fixture = tempfile::tempdir().expect("create fixture");
+    fs::create_dir_all(fixture.path().join("src")).expect("create source directory");
+    fs::write(
+        fixture.path().join("package.json"),
+        r#"{"dependencies": {"react": "latest", "vite": "latest"}, "scripts": {"build": "vite build"}}"#,
+    )
+    .expect("write package manifest");
+    fs::write(fixture.path().join("package-lock.json"), "{}").expect("write lockfile");
+    fs::write(fixture.path().join("src/main.ts"), "export default {};").expect("write source");
+
+    let output = Command::new(env!("CARGO_BIN_EXE_launchguard"))
+        .env("LAUNCHGUARD_TRIVY", "pinned-trivy-that-is-absent")
+        .arg("pr")
+        .arg(fixture.path())
+        .args(["--repository", "owner/name", "--provider", "netlify"])
+        .args(["--scanner", "trivy"])
+        .output()
+        .expect("plan a pull request");
+    let log = String::from_utf8_lossy(&output.stderr);
+    assert!(log.contains("pinned-trivy-that-is-absent"), "{log}");
+}
+
+/// Trivy sends usage data and checks for updates unless it is told not to.
+#[cfg(unix)]
+#[test]
+fn trivy_runs_with_its_telemetry_and_version_check_off() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let fixture = tempfile::tempdir().expect("create fixture");
+    fs::write(
+        fixture.path().join("package.json"),
+        r#"{"dependencies": {"react": "latest", "vite": "latest"}}"#,
+    )
+    .expect("write package manifest");
+    let tools = tempfile::tempdir().expect("create tool directory");
+    let trivy = tools.path().join("trivy");
+    let log = tools.path().join("arguments");
+    fs::write(
+        &trivy,
+        format!(
+            "#!/bin/sh\necho \"$@\" >> '{}'\necho '{{}}'\n",
+            log.display()
+        ),
+    )
+    .expect("write trivy");
+    fs::set_permissions(&trivy, fs::Permissions::from_mode(0o755)).expect("mark executable");
+
+    Command::new(env!("CARGO_BIN_EXE_launchguard"))
+        .arg("audit")
+        .arg(fixture.path())
+        .args(["--no-history", "--scanner", "trivy", "--trivy-executable"])
+        .arg(&trivy)
+        .output()
+        .expect("run audit");
+    let calls = fs::read_to_string(&log).expect("trivy was called");
+    let scan = calls
+        .lines()
+        .find(|call| call.starts_with("filesystem "))
+        .expect("trivy scanned the project");
+    assert!(scan.contains("--disable-telemetry"), "{scan}");
+    assert!(scan.contains("--skip-version-check"), "{scan}");
 }
 
 #[test]

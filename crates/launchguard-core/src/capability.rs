@@ -67,10 +67,10 @@ impl CapabilityKind {
     pub const fn purpose(self) -> &'static str {
         match self {
             Self::Git => "revision pinning and temporary worktrees",
-            Self::ContainerRuntime => "sandboxed build, test, and health checks",
+            Self::ContainerRuntime => "planned: sandboxed build, test, and health checks",
             Self::Trivy => "vulnerability, secret, and configuration findings",
             Self::OsvScanner => "ecosystem vulnerability findings",
-            Self::LocalInference => "failure explanation and bounded repair",
+            Self::LocalInference => "planned: failure explanation and bounded repair",
         }
     }
 
@@ -113,6 +113,8 @@ pub enum DeliveryTrack {
     /// Detect, scan, plan, generate configuration, and publish.
     Deploy,
     /// Everything in `Deploy`, plus locally verified build, test, and health.
+    ///
+    /// Planned. No release offers it.
     Verify,
 }
 
@@ -283,11 +285,9 @@ impl CapabilityProbe {
         };
 
         // Track A needs nothing beyond this binary, so it is always available.
-        let mut available_tracks = vec![DeliveryTrack::Deploy];
+        // Track B is not offered: no release runs project code yet.
+        let available_tracks = vec![DeliveryTrack::Deploy];
         let runtime = present(CapabilityKind::ContainerRuntime);
-        if runtime {
-            available_tracks.push(DeliveryTrack::Verify);
-        }
 
         Ok(CapabilityReport {
             schema_version: CAPABILITY_REPORT_SCHEMA_VERSION.to_owned(),
