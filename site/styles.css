@@ -1,0 +1,104 @@
+/* A checkpoint: road-sign type, a striped arm that is down on the refused run and up on the allowed one. */
+@font-face { font-family: "Overpass"; src: url("fonts/overpass.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Overpass Mono"; src: url("fonts/overpass-mono.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
+:root {
+  --road: #f3f5f7;
+  --lane: #dde3ea;
+  --sign: #14284b;
+  --sign-soft: #41526f;
+  --stop: #c81e2b;
+  --caution: #ffc72c;
+  --go: #0c6b52;
+  --edge: 2rem;
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--road); color: var(--sign); font: 400 1.125rem/1.55 "Overpass", "Helvetica Neue", sans-serif; }
+h1, h2 { text-wrap: balance; letter-spacing: -.02em; }
+h1 { font-size: clamp(2.5rem, 6.6vw, 5.75rem); font-weight: 800; line-height: .98; }
+h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 800; line-height: 1.1; }
+h3 { font-size: 1.1875rem; font-weight: 700; }
+p { max-width: 60ch; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--sign); outline-offset: 3px; }
+code, pre { font-family: "Overpass Mono", ui-monospace, monospace; }
+code { font-size: .92em; }
+
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: var(--edge); top: .5rem; background: var(--road); padding: .5rem 1rem; z-index: 1; }
+.top, main > section, .text, footer { width: min(82rem, 100% - 2 * var(--edge)); margin-inline: auto; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 2rem; padding-block: 1.25rem; }
+.name { font-weight: 800; font-size: 1.375rem; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+nav a { padding-block: .4rem; }
+
+.hero { padding-top: clamp(2rem, 6vw, 5rem); }
+.hero h1 { max-width: 15ch; }
+.pitch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; margin-top: 2rem; font-size: 1.25rem; }
+.button { display: inline-block; background: var(--sign); color: #fff; font-weight: 700; text-decoration: none; padding: .95rem 1.6rem .8rem; border-radius: 6px; }
+.button:hover { background: #24417a; }
+
+main > section + section { margin-top: clamp(4.5rem, 9vw, 8rem); }
+
+/* The two gates */
+main > .gates { width: min(94rem, 100% - 2 * var(--edge)); margin-top: clamp(7rem, 13vw, 11rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; gap: 0 2.5rem; }
+.gate { display: grid; grid-template-rows: subgrid; grid-row: span 3; position: relative; background: #fff; border-top: 10px solid var(--stop); padding: 1.75rem; }
+.gate.open { border-top-color: var(--go); }
+.gate h2 { color: var(--stop); margin-bottom: .5rem; }
+.gate.open h2 { color: var(--go); }
+.gate pre { margin-top: 1.25rem; }
+.arm { position: absolute; left: 0; bottom: calc(100% + 34px); width: 100%; height: 26px; border-radius: 3px; background: repeating-linear-gradient(115deg, var(--stop) 0 38px, #fff 38px 76px); box-shadow: inset 0 0 0 2px var(--sign); transform-origin: 20px 50%; }
+.arm::before { content: ""; position: absolute; left: 8px; top: -8px; width: 24px; height: 68px; background: var(--sign); border-radius: 3px 3px 0 0; }
+.gate.open .arm { width: 46%; transform: rotate(-38deg); }
+.gate.open .arm::before { transform-origin: 12px 21px; transform: rotate(38deg); height: 68px; }
+.source { grid-column: 1 / -1; margin-top: 1.25rem; color: var(--sign-soft); max-width: 90ch; }
+
+pre { background: var(--sign); color: #e6ecf5; padding: 1.25rem; overflow-x: auto; font-size: .9375rem; line-height: 1.6; border-radius: 4px; }
+pre code { font-size: 1em; }
+pre b { font-weight: 700; color: #fff; }
+.shut pre b { color: #ffb3b3; }
+
+.steps { list-style: none; padding: 0; margin-top: 2.5rem; display: grid; gap: 0; }
+.steps li { display: grid; grid-template-columns: minmax(17rem, 1fr) 2fr; gap: .5rem 3rem; padding-block: 1.75rem; border-top: 3px dashed #a9b6c7; }
+.steps h3 { font-size: 1.375rem; }
+
+.rules dl { margin-top: 2rem; display: grid; gap: .75rem; }
+.rules dl div { display: grid; grid-template-columns: 13rem 1fr; align-items: center; gap: .5rem 2rem; background: #fff; }
+.rules dt { align-self: stretch; display: flex; align-items: center; padding: 1.25rem 1.25rem 1.05rem; font-weight: 800; font-size: 1.5rem; line-height: 1.1; }
+.rules dd { padding: 1rem 1.25rem 1rem 0; max-width: 68ch; }
+.hard dt { background: var(--stop); color: #fff; }
+.soft dt { background: var(--caution); }
+.clear dt { background: var(--go); color: #fff; }
+
+.scroll { overflow-x: auto; margin-top: 2rem; }
+#network > p { margin-top: 1rem; }
+table { border-collapse: collapse; width: 100%; min-width: 42rem; text-align: left; }
+th, td { padding: .85rem 1.5rem .85rem 0; border-bottom: 1px solid #a9b6c7; vertical-align: top; }
+thead th { border-bottom: 3px solid var(--sign); }
+
+.limits ul { margin-top: 1.5rem; padding-left: 1.2rem; columns: 2; column-gap: 4rem; }
+.limits li { break-inside: avoid; margin-bottom: 1rem; }
+
+.install h3 { margin-block: 2rem .75rem; }
+.install pre code { white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.install p { margin-top: .85rem; max-width: 72ch; }
+
+footer { margin-top: clamp(4rem, 8vw, 7rem); padding-block: 1.75rem 2.5rem; border-top: 3px solid var(--sign); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 3rem; }
+.text { padding-top: 2rem; }
+.text h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 1rem; }
+.text h2 { font-size: 1.5rem; margin-block: 2.25rem .5rem; }
+.text p + p { margin-top: .85rem; }
+
+@media (max-width: 900px) {
+  :root { --edge: 1.125rem; }
+  main > .gates { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 0; }
+  .gate { display: block; padding: 1.25rem; }
+  .gate.open { margin-top: 12rem; }
+  .gate pre { font-size: .8125rem; padding: 1rem; }
+  .steps li, .rules dl div { grid-template-columns: 1fr; }
+  .rules dd { padding: .25rem 1.25rem 1.25rem; }
+  .limits ul { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

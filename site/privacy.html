@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Privacy: LaunchGuard and this site</title>
+<meta name="description" content="What LaunchGuard keeps on your machine, which services it contacts and what it sends them, and what this website stores (nothing).">
+<link rel="canonical" href="https://bananatruck.github.io/launchguard/privacy.html">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<meta name="theme-color" content="#f3f5f7">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="name" href="./">LaunchGuard</a></header>
+<main id="main" class="text">
+<h1>Privacy</h1>
+<h2>What the program keeps</h2>
+<p>LaunchGuard saves each audit in a database on your machine, along with the scanners' raw reports. On Linux they are in <code>~/.local/share/launchguard</code>. They hold project paths, findings and the names of environment variables, never the values. They stay until you delete that folder. Use <code>--no-history</code> to keep an audit out of the database.</p>
+<h2>What the program sends</h2>
+<p>LaunchGuard has no account, no server and no telemetry. It uses the network only for the steps in <a href="./#network">this table</a>. OSV-Scanner sends the names and versions of your dependencies to the OSV service, which Google runs. If you give LaunchGuard a GitHub address instead of a folder, it asks GitHub for that repository.</p>
+<p>Your GitHub token is read from <code>LAUNCHGUARD_GITHUB_TOKEN</code>, sent only to GitHub, and not saved.</p>
+<h2>This website</h2>
+<p>This site sets no cookies, stores nothing in your browser and runs no scripts. It has no analytics. Pages, fonts and images all come from this site.</p>
+<p>GitHub Pages hosts it. GitHub receives your IP address when you visit and says it logs it for security. Read the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>. Downloads come from GitHub too.</p>
+<h2>Questions</h2>
+<p>Open an issue on <a href="https://github.com/bananatruck/launchguard/issues">GitHub Issues</a>. Issues are public.</p>
+</main>
+<footer><p><a href="./">Back to LaunchGuard</a></p></footer>
+</body>
+</html>
